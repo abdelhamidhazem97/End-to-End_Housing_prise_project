@@ -1,5 +1,7 @@
-flask==2.2.5
-seaborn==0.13.2
-scikit-learn==1.4.0
-sklearn_features==0.0.2
-xgboost==1.7.6
+streamlit
+pandas
+scikit-learn
+sklearn_features
+xgboost
+joblib
+numpy

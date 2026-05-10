@@ -26,7 +26,7 @@ df['bedroms_per_rooms'] = df['total_bedrooms'] / df['total_rooms']
 df['population_per_household'] = df['population'] / df['households']
 
 ## Separate dataset into features (X) and target variable (y) 
-X =df.drop(columns=['median_house_value'], axis=1)
+X =df.drop(columns=['median_house_value'])
 y =df['median_house_value']
 
 ## Perform a randomized split into training and testing sets (cross-validation will be used for validation)
