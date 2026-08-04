@@ -1,55 +1,69 @@
-# Roosh AI: Real Estate Price Predictor 🏠🤖
+# California Housing Price Prediction
 
-Welcome to **Roosh AI**, an end-to-end intelligent machine learning solution for predicting real estate median house values in California. Combining advanced AI models with robust feature engineering, Roosh empowers users with accurate real estate insights through a modern, intuitive web application.
+End-to-end regression pipeline predicting median house values in California districts, served through a Streamlit interface.
 
----
+Built on the classic California Housing dataset (1990 US census, ~20,640 districts). The point of this project is not the dataset — it is the pipeline: leak-free preprocessing, engineered features, a tuned gradient boosting model, and an interface that reuses the exact same transformation code at inference time.
 
-## 🌟 Project Overview
+## Results
 
-Roosh AI leverages a comprehensive machine learning pipeline to process housing data, extract meaningful geographical and demographic features, and predict property values. 
+| Model | RMSE | R² |
+|---|---|---|
+| Linear Regression (baseline) | _fill from notebook_ | _fill_ |
+| Random Forest | _fill_ | _fill_ |
+| **XGBoost (tuned)** | _fill_ | _fill_ |
 
-The project aims to demonstrate a complete, production-ready ML workflow, transitioning from exploratory data analysis and rigorous model training to an interactive, user-friendly deployment using **Streamlit**.
+Metrics reported on a held-out test set using a stratified split on median income.
 
-## ⚙️ Data Processing Pipeline
+## Feature engineering
 
-Our robust preprocessing pipeline ensures that raw data is optimally transformed before feeding it into the model:
+Three ratio features carry most of the signal the raw columns miss:
 
-1. **Feature Engineering**: Derivation of critical domain-specific features to capture nuanced relationships:
-   - `rooms_per_household`
-   - `bedrooms_per_rooms`
-   - `population_per_household`
-2. **Numerical Pipeline**: Missing numerical values are handled using a `Median Imputer`, followed by feature scaling via `StandardScaler`.
-3. **Categorical Pipeline**: Missing values are filled with a constant 'missing' tag, and categorical labels (like `ocean_proximity`) are processed using `OneHotEncoder`.
-4. **Feature Union**: Both pipelines are combined into a seamless `total_pipeline` to simultaneously transform incoming data.
+- `rooms_per_household`
+- `bedrooms_per_rooms`
+- `population_per_household`
 
-## 🧠 The XGBoost Model
+Raw room and bedroom counts scale with district size, so they say little on their own. The ratios describe housing density and quality, which is what correlates with price.
 
-The core engine of Roosh AI is powered by **XGBoost (Extreme Gradient Boosting)**, chosen for its exceptional performance on structured tabular data, fast execution speed, and high accuracy. 
+## Pipeline
 
-- The model underwent rigorous hyperparameter tuning and cross-validation to prevent overfitting.
-- The finalized model (`model_XGBoost.pkl`) accurately captures complex, non-linear relationships between geographical locations, demographic density, and housing prices.
+Preprocessing is a single scikit-learn `ColumnTransformer`, fitted on the training split only and reused unchanged at inference.
 
-## 🚀 How to Run the App Locally
-
-To interact with the Roosh AI application, follow these simple steps:
-
-### 1. Prerequisites
-Ensure you have Python 3.8+ installed. You also need the required libraries. If you haven't installed them yet, run:
-```bash
-pip install -r requirements.txt
 ```
-*(Make sure `streamlit`, `pandas`, `scikit-learn`, `xgboost`, and `joblib` are included in your environment).*
+numerical   -> SimpleImputer(median) -> StandardScaler
+categorical -> SimpleImputer("missing") -> OneHotEncoder
+```
 
-### 2. Launch the Application
-Navigate to the project directory in your terminal and run the Streamlit server:
+Wrapping both branches in one fitted object is what prevents train/serve skew: the Streamlit app loads the same pickled transformer the notebook fitted, so a value entered in the form is treated identically to a training row.
+
+## Model
+
+XGBoost, chosen for tabular data with non-linear interactions between geography, density and price. Hyperparameters tuned with cross-validated randomised search; the final estimator is saved to `model_XGBoost.pkl`.
+
+## Run it
+
 ```bash
+git clone https://github.com/abdelhamidhazem97/california-housing-price-prediction.git
+cd california-housing-price-prediction
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
 streamlit run app.py
 ```
 
-### 3. Usage
-- The application will automatically open in your default web browser (usually at `http://localhost:8501`).
-- Enter the desired geographical and demographic parameters into the interactive form.
-- Click **"Predict Housing Price 🚀"** to instantly generate the estimated median house value!
+Opens at `http://localhost:8501`.
+
+## Stack
+
+`Python` `scikit-learn` `XGBoost` `pandas` `NumPy` `Streamlit` `joblib`
+
+## Limits
+
+- Data is from the 1990 census. Predictions are a modelling exercise, not current market values.
+- Median house value is capped at $500,001 in the source data, so the model systematically under-predicts at the top of the range.
+- No spatial cross-validation. Nearby districts are correlated, so the held-out score is likely optimistic.
 
 ---
-*Built with ❤️ and AI. Empowering intelligent real estate decisions.*
+
+**Hazem Abdelhamed Elsendebisy** — [LinkedIn](https://www.linkedin.com/in/hazem-abdlhamid/) · [GitHub](https://github.com/abdelhamidhazem97)
